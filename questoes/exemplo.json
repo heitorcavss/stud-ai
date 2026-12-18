@@ -1,0 +1,47 @@
+[
+  {
+    "id": "exemplo-1",
+    "ano": "exemplo",
+    "area": "Matemática",
+    "enunciado": "Questão de exemplo (não é do ENEM). Um produto custava R$ 200,00. A loja aumentou o preço em 10% e, uma semana depois, deu um desconto de 10% sobre o novo preço. Qual é o preço final do produto?",
+    "alternativas": {
+      "A": "R$ 200,00",
+      "B": "R$ 198,00",
+      "C": "R$ 202,00",
+      "D": "R$ 180,00",
+      "E": "R$ 220,00"
+    },
+    "gabarito": "B",
+    "imagem": null
+  },
+  {
+    "id": "exemplo-2",
+    "ano": "exemplo",
+    "area": "Ciências da Natureza",
+    "enunciado": "Questão de exemplo (não é do ENEM). As plantas conseguem produzir glicose a partir de gás carbônico e água, usando a energia da luz. Esse processo é chamado de:",
+    "alternativas": {
+      "A": "respiração celular",
+      "B": "fermentação",
+      "C": "fotossíntese",
+      "D": "transpiração",
+      "E": "digestão"
+    },
+    "gabarito": "C",
+    "imagem": null
+  },
+  {
+    "id": "exemplo-3",
+    "ano": "exemplo",
+    "area": "Ciências Humanas",
+    "enunciado": "Questão de exemplo (não é do ENEM). A Lei Áurea, assinada em 13 de maio de 1888 pela princesa Isabel, teve como principal determinação:",
+    "alternativas": {
+      "A": "a proclamação da República",
+      "B": "a independência do Brasil",
+      "C": "o fim do tráfico de escravizados pelo oceano Atlântico",
+      "D": "a abolição da escravidão no Brasil",
+      "E": "a criação do voto feminino"
+    },
+    "gabarito": "D",
+    "imagem": null
+  }
+]
