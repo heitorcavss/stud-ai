@@ -2,8 +2,21 @@
 Converte o Alvorada-bench para o formato do stud-ai e separa treino e validação.
 
 Entrada:  dados/alvorada/questions_data.csv   (baixado do Hugging Face)
+          dados/alvorada/responses_data.csv   (respostas de 20 modelos, opcional)
 Saída:    dados/processado/treino.jsonl
           dados/processado/validacao.jsonl
+          dados/processado/removidas.jsonl   (questões descartadas, com o motivo)
+
+Filtro de questões quebradas (fórmulas perdidas na conversão do PDF):
+    - alternativas repetidas;
+    - sinais de fórmula quebrada (operador sobrando, LaTeX corrompido, caractere estranho);
+    - os 6 modelos mais fortes do dataset acertam 1/3 das vezes ou menos;
+    - lista manual (EXCLUIR_MANUAL), com questões revisadas à mão.
+
+Na validação, o critério dos modelos fortes não remove sozinho: só sinaliza a
+questão (dados/processado/sinalizadas.jsonl) para revisão manual. As confirmadas
+como quebradas entram em EXCLUIR_MANUAL. Assim nenhuma questão sai da avaliação
+só por ser difícil.
 
 Cada linha da saída é uma questão em JSON:
     id, fonte, prova, ano, area, enunciado,
@@ -28,9 +41,28 @@ from collections import Counter
 from pathlib import Path
 
 ENTRADA = Path("dados/alvorada/questions_data.csv")
+RESPOSTAS = Path("dados/alvorada/responses_data.csv")
 SAIDA = Path("dados/processado")
 ANO_VALIDACAO = 2024
 LETRAS = "ABCDE"
+
+# Modelos de raciocínio do responses_data.csv. Se nem eles acertam, a questão é suspeita.
+MODELOS_FORTES = {"o3", "o3-pro", "o1", "o4-mini", "deepseek-reasoner", "claude-opus-4-20250514"}
+ACERTO_MINIMO_FORTES = 1 / 3
+
+# Questões revisadas à mão e descartadas.
+EXCLUIR_MANUAL = {
+    "enem_2024-2_q_149": "alternativa E igual à B, com '× ×' sobrando",
+    "enem_2024-2_q_180": "raízes cúbicas perdidas nas alternativas ('6 63', '3 12 3')",
+    "enem_2024-1_q_26": "falta a pergunta (frase de comando): o enunciado termina na citação",
+}
+
+SINAIS_FORMULA_QUEBRADA = {
+    "operador duplo": re.compile(r"[×÷=]\s*[×÷=]"),
+    "LaTeX corrompido": re.compile(r"\x0c|(?<!\\f)\brac\{"),
+    "caractere estranho": re.compile(r"[\ue000-\uf8ff\ufffd]"),
+}
+OPERADOR_NO_FIM = re.compile(r"[×÷=+]\s*$")
 
 # O dataset mistura matérias ("Física") com áreas do ENEM ("Ciências da Natureza").
 # Aqui tudo vira uma das 4 áreas do ENEM.
@@ -112,6 +144,65 @@ def converter(linha):
     }
 
 
+def acerto_dos_fortes():
+    """
+    Lê as respostas dos modelos e devolve {id da questão: fração de acertos dos modelos fortes}.
+    No CSV de respostas o id vem sem a prova ("q_12"), por isso juntamos com exam_name.
+    """
+    if not RESPOSTAS.exists():
+        print(f"Aviso: {RESPOSTAS} não encontrado, o filtro pelos modelos fortes fica desligado.")
+        return {}
+    acertos = Counter()
+    total = Counter()
+    with open(RESPOSTAS, encoding="utf-8") as arquivo:
+        for linha in csv.DictReader(arquivo):
+            if linha["model"] not in MODELOS_FORTES:
+                continue
+            id_questao = f"{linha['exam_name']}_{linha['question_id']}"
+            total[id_questao] += 1
+            acertos[id_questao] += linha["is_correct"] == "True"
+    return {id_questao: acertos[id_questao] / total[id_questao] for id_questao in total}
+
+
+def e_validacao(questao):
+    return questao["fonte"] == "enem" and questao["ano"] == ANO_VALIDACAO
+
+
+def suspeita_pelos_fortes(questao, acerto_fortes):
+    """Devolve o motivo se os modelos fortes quase não acertam a questão, senão None."""
+    acerto = acerto_fortes.get(questao["id"])
+    if acerto is not None and acerto <= ACERTO_MINIMO_FORTES:
+        return f"modelos fortes acertam só {acerto:.0%}"
+    return None
+
+
+def motivos_para_remover(questao, acerto_fortes):
+    """
+    Devolve a lista de motivos para descartar a questão (vazia se ela estiver boa).
+    O critério dos modelos fortes só conta no treino; na validação ele apenas sinaliza.
+    """
+    motivos = []
+    if questao["id"] in EXCLUIR_MANUAL:
+        motivos.append("revisão manual: " + EXCLUIR_MANUAL[questao["id"]])
+
+    alternativas = [texto for texto in questao["alternativas"].values() if texto]
+    normalizadas = [re.sub(r"[\s.]", "", texto.lower()) for texto in alternativas]
+    if len(set(normalizadas)) < len(normalizadas):
+        motivos.append("alternativas repetidas")
+
+    textos = [questao["enunciado"]] + alternativas
+    for nome, padrao in SINAIS_FORMULA_QUEBRADA.items():
+        if any(padrao.search(texto) for texto in textos):
+            motivos.append(nome)
+    if any(OPERADOR_NO_FIM.search(texto) for texto in alternativas):
+        motivos.append("operador no fim da alternativa")
+
+    suspeita = suspeita_pelos_fortes(questao, acerto_fortes)
+    if suspeita and not e_validacao(questao):
+        motivos.append(suspeita)
+    return motivos
+
+
 def chave_duplicata(questao):
     """Mesma questão em provas diferentes: compara o enunciado sem espaços e maiúsculas."""
     return re.sub(r"\W+", "", questao["enunciado"].lower())
@@ -127,7 +218,11 @@ def main():
     with open(ENTRADA, encoding="utf-8") as arquivo:
         linhas = list(csv.DictReader(arquivo))
 
+    acerto_fortes = acerto_dos_fortes()
+
     questoes = []
+    removidas = []
+    sinalizadas = []
     vistas = set()
     descartadas = Counter()
     for linha in linhas:
@@ -140,16 +235,41 @@ def main():
             descartadas["duplicada"] += 1
             continue
         vistas.add(chave)
+
+        motivos = motivos_para_remover(questao, acerto_fortes)
+        if motivos:
+            descartadas["quebrada"] += 1
+            removidas.append({**questao, "motivos": motivos})
+            continue
         questoes.append(questao)
 
-    validacao = [q for q in questoes if q["fonte"] == "enem" and q["ano"] == ANO_VALIDACAO]
-    treino = [q for q in questoes if not (q["fonte"] == "enem" and q["ano"] == ANO_VALIDACAO)]
+        # Na validação, questão suspeita fica no conjunto, mas vai para revisão manual.
+        suspeita = suspeita_pelos_fortes(questao, acerto_fortes)
+        if suspeita and e_validacao(questao):
+            sinalizadas.append({**questao, "motivos": [suspeita]})
+
+    validacao = [q for q in questoes if e_validacao(q)]
+    treino = [q for q in questoes if not e_validacao(q)]
 
     SAIDA.mkdir(parents=True, exist_ok=True)
     salvar_jsonl(treino, SAIDA / "treino.jsonl")
     salvar_jsonl(validacao, SAIDA / "validacao.jsonl")
+    salvar_jsonl(removidas, SAIDA / "removidas.jsonl")
+    salvar_jsonl(sinalizadas, SAIDA / "sinalizadas.jsonl")
 
     print(f"Lidas: {len(linhas)} | aproveitadas: {len(questoes)} | descartadas: {dict(descartadas)}")
+    print("\nMotivos das quebradas (uma questão pode ter mais de um):")
+    por_motivo = Counter(motivo.split(":")[0] if motivo.startswith("revisão") else
+                         ("modelos fortes" if motivo.startswith("modelos fortes") else motivo)
+                         for questao in removidas for motivo in questao["motivos"])
+    for motivo, total in por_motivo.most_common():
+        print(f"  {motivo:32} {total:4}")
+    print("Quebradas por área:", dict(Counter(q["area"] for q in removidas)))
+    if sinalizadas:
+        print(f"\nAtenção: {len(sinalizadas)} questões da validação sinalizadas para revisão manual "
+              f"(ver {SAIDA / 'sinalizadas.jsonl'}):")
+        for questao in sinalizadas:
+            print(f"  {questao['id']}: {questao['motivos'][0]}")
     for nome, conjunto in (("Treino", treino), ("Validação", validacao)):
         print(f"\n{nome}: {len(conjunto)} questões")
         por_area = Counter(q["area"] for q in conjunto)
