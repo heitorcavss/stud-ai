@@ -26,8 +26,10 @@ Cada linha da saída é uma questão em JSON:
 sai do rótulo de matéria do dataset, agrupado nas 4 áreas do ENEM.
 
 Divisão:
-    validação = ENEM 2024 (todas as matérias)
+    validação = ENEM 2022, 2023 e 2024 (provas inteiras, todas as matérias)
     treino    = todo o resto
+    A ideia é trocar o ENEM 2022 e 2023 por provas PPL quando elas forem
+    extraídas; aí essas duas voltam para o treino.
     teste     = fica de fora (ENEM 2026 + PPL, extraídos depois)
 
 Uso:
@@ -43,7 +45,8 @@ from pathlib import Path
 ENTRADA = Path("dados/alvorada/questions_data.csv")
 RESPOSTAS = Path("dados/alvorada/responses_data.csv")
 SAIDA = Path("dados/processado")
-ANO_VALIDACAO = 2024
+# Provas inteiras, para não ter questões da mesma prova no treino e na validação.
+ANOS_VALIDACAO = {2022, 2023, 2024}
 LETRAS = "ABCDE"
 
 # Modelos de raciocínio do responses_data.csv. Se nem eles acertam, a questão é suspeita.
@@ -55,6 +58,7 @@ EXCLUIR_MANUAL = {
     "enem_2024-2_q_149": "alternativa E igual à B, com '× ×' sobrando",
     "enem_2024-2_q_180": "raízes cúbicas perdidas nas alternativas ('6 63', '3 12 3')",
     "enem_2024-1_q_26": "falta a pergunta (frase de comando): o enunciado termina na citação",
+    "enem_2022-2_q_111": "tabela da ducha embaralhada: com os valores do texto nenhuma alternativa bate",
 }
 
 SINAIS_FORMULA_QUEBRADA = {
@@ -93,6 +97,11 @@ PADRAO_FIGURA = re.compile(
     r"\b(figura|gráfico|grafico|tabela|esquema|imagem|mapa|charge|tirinha|ilustração|desenho)s?\b",
     re.IGNORECASE,
 )
+
+# Questões que dependem de imagem mas que o PADRAO_FIGURA não pega (revisadas à mão).
+FIGURA_MANUAL = {
+    "enem_2022-1_q_39": "o Texto I é uma obra de arte (Donald Judd) que só aparece como legenda",
+}
 
 
 def area_enem(ano, prova, numero):
@@ -140,7 +149,7 @@ def converter(linha):
         "enunciado": enunciado,
         "alternativas": alternativas,
         "gabarito": gabarito,
-        "cita_figura": bool(PADRAO_FIGURA.search(enunciado)),
+        "cita_figura": bool(PADRAO_FIGURA.search(enunciado)) or linha["question_id"] in FIGURA_MANUAL,
     }
 
 
@@ -165,7 +174,7 @@ def acerto_dos_fortes():
 
 
 def e_validacao(questao):
-    return questao["fonte"] == "enem" and questao["ano"] == ANO_VALIDACAO
+    return questao["fonte"] == "enem" and questao["ano"] in ANOS_VALIDACAO
 
 
 def suspeita_pelos_fortes(questao, acerto_fortes):
