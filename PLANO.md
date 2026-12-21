@@ -53,13 +53,31 @@ Limitações:
 
 ## Fase 2: Treino ⬜
 
+**Foco (decidido em 2026-12-21):** explicar bem **direto, sem rascunho**, de forma assertiva e rápida.
+O professor pensa antes de explicar, e o aluno aprende só a explicação pronta.
+Meta em Matemática: sair dos 82% do "só explicação" (39 s) e chegar perto dos 92% do
+"rascunho + explicação" (110 s), sem perder o tempo curto.
+
 - [x] Medir rascunho + explicação juntos (`explicar.py --pensar`): 92% em Matemática, empatado com o
-  só rascunho, mas com o dobro do tempo. É o formato do tutor.
-- [ ] Notebook 1 no Colab: teste do caminho inteiro (treinar → converter para GGUF → carregar no Ollama)
-- [ ] Prompt do professor seguindo a rubrica v2: linguagem de aluno, conceito explícito, texto curto
-- [ ] Notebook 2: o professor gera as explicações do treino, e a gente guarda só as que chegam no gabarito
-- [ ] Treinar o 4B (principal) e o 2B (comparação) com LoRA
+  só rascunho, mas com o dobro do tempo. É o formato do professor.
+- [x] Escolher o professor (`notebooks/comparar_professores.ipynb`, revisão cega das 10 questões):
+  os dois acertaram 10/10; nota média 9B 8,75 e 4B 9,04 (placar 4 a 4, 2 empates); o 4B é 2× mais rápido.
+  **Decisão:** o 4B é o professor principal (autodestilação) e o 9B
+  entra só nas questões que o 4B errar em todas as tentativas.
+- [ ] Fechar o prompt do professor (`prompts.py`) com a revisão das 10 questões. Ajustes depois disso
+  usam questões de treino, porque essas 10 são da validação
+- [x] Salvar o rascunho e o prompt usado em cada explicação (`explicar.py`)
+- [ ] Medir o 4B e o 2B **sem treino** com o prompt do professor, sem rascunho, nas 65 de Matemática.
+  É o "antes" do treino: sem isso, não dá para separar o efeito do treino do efeito do prompt
+- [ ] Notebook 1 no Colab: teste do caminho inteiro com poucos exemplos (LoRA em 16 bits → GGUF → Ollama)
 - [ ] Avaliador automático das explicações com a rubrica, conferido com uma amostra revisada à mão
+- [ ] Notebook 2: gerar as explicações do treino. O 4B pensa antes de explicar, com uma tentativa por
+  questão e repetição só das que errar; o 9B entra nas que sobrarem. Fica o que chega no gabarito e
+  passa no avaliador
+  - Começar com ENEM, Fuvest e Unicamp: 1.277 questões de Matemática e Natureza sem figura
+    (ITA e IME são mais 624, bem mais difíceis)
+  - Testar o vLLM na T4; se não rodar, usar o Ollama em partes
+- [ ] Treinar o 4B (principal) e o 2B (comparação) com LoRA, só com a explicação (sem o rascunho)
 
 ## Fase 3: Avaliar o modelo treinado ⬜
 
@@ -76,5 +94,4 @@ Limitações:
 
 ## Decisões em aberto
 
-- O professor vai ser o Qwen 3.5 9B ou o próprio 4B gerando várias explicações (autodestilação)?
 - Como fazer o modelo avisar quando não tem certeza, em vez de explicar errado?
