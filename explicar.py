@@ -11,6 +11,7 @@ Uso:
     python explicar.py --modo gabarito
     python explicar.py --por-area 3 --areas Matemática Linguagens
     python explicar.py --modelo qwen3.5:2b --pensar
+    python explicar.py --refazer-cortadas dados/explicacoes/<arquivo>.jsonl --limite-tokens 12000
 
 Salva cada explicação em dados/explicacoes/ (um .jsonl para análise e um .md para ler).
 """
@@ -79,7 +80,13 @@ def montar_prompt(questao, modo):
     return prompt
 
 
-def explicar(modelo, questao, modo, pensar):
+def questoes_cortadas(caminho, questoes):
+    """Devolve as questões que foram cortadas no limite de tokens numa rodada anterior."""
+    cortadas = {r["id"] for r in carregar_jsonl(caminho) if r["cortada"]}
+    return [q for q in questoes if q["id"] in cortadas]
+
+
+def explicar(modelo, questao, modo, pensar, limite_tokens):
     inicio = time.perf_counter()
     resposta = ollama.chat(
         model=modelo,
@@ -88,7 +95,7 @@ def explicar(modelo, questao, modo, pensar):
         options={
             # Valores recomendados pela Qwen: 0,6 com thinking e 0,7 sem.
             "temperature": 0.6 if pensar else 0.7,
-            "num_predict": 16384 if pensar else 4096,
+            "num_predict": limite_tokens or (16384 if pensar else 4096),
             "num_ctx": 20480,
         },
     )
@@ -112,9 +119,20 @@ def main():
     parser.add_argument("--por-area", type=int, default=5)
     parser.add_argument("--semente", type=int, default=42, help="mesma semente = mesmas questões")
     parser.add_argument("--pensar", action="store_true", help="liga o thinking do modelo")
+    parser.add_argument("--limite-tokens", type=int,
+                        help="máximo de tokens gerados (padrão: 4096 sem thinking, 16384 com)")
+    parser.add_argument("--refazer-cortadas", metavar="ARQUIVO",
+                        help="refaz só as questões cortadas no limite nesse .jsonl de uma rodada anterior")
     args = parser.parse_args()
 
-    questoes = sortear(carregar_jsonl(args.arquivo), args.areas, args.por_area, args.semente)
+    todas = carregar_jsonl(args.arquivo)
+    if args.refazer_cortadas:
+        questoes = questoes_cortadas(args.refazer_cortadas, todas)
+    else:
+        questoes = sortear(todas, args.areas, args.por_area, args.semente)
+    if not questoes:
+        print("Nenhuma questão para explicar.")
+        return
     print(f"{args.modelo} | modo {args.modo} | {'com' if args.pensar else 'sem'} thinking "
           f"| {len(questoes)} questões\n")
 
@@ -128,9 +146,9 @@ def main():
     with open(caminho_jsonl, "w", encoding="utf-8") as jsonl, open(caminho_md, "w", encoding="utf-8") as md:
         md.write(f"# Explicações: {args.modelo}, modo {args.modo}\n\n")
         for numero, questao in enumerate(questoes, start=1):
-            r = explicar(args.modelo, questao, args.modo, args.pensar)
+            r = explicar(args.modelo, questao, args.modo, args.pensar, args.limite_tokens)
             acertou = r["letra"] == questao["gabarito"] if args.modo == "resolver" else None
-            situacao = {True: "acertou", False: "errou", None: "-"}[acertou]
+            situacao = "cortou" if r["cortada"] else {True: "acertou", False: "errou", None: "-"}[acertou]
             print(f"[{numero:2}/{len(questoes)}] {questao['id']:24} {questao['area']:22} "
                   f"letra={r['letra'] or '-'} gabarito={questao['gabarito']} {situacao} "
                   f"({r['segundos']:.0f}s, {r['tokens_gerados']} tokens)", flush=True)
