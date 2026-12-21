@@ -73,6 +73,10 @@ continua usando o rascunho.
   É o "antes" do treino: sem isso, não dá para separar o efeito do treino do efeito do prompt
 - [ ] Notebook 1 no Colab: teste do caminho inteiro com poucos exemplos (LoRA em 16 bits → GGUF → Ollama)
 - [ ] Avaliador automático das explicações com a rubrica, conferido com uma amostra revisada à mão
+  - Primeira versão: `conferir.py`, que relê cada explicação com a letra certa e reprova a que ensina
+    algo errado. Em 10 explicações de treino, pegou 4 das 5 com erro conhecido (deixou passar o Cerrado
+    "desértico") e aprovou as 4 de Matemática sem erro, em uns 30 s cada
+  - Falta medir numa amostra maior: quantos erros escapam e quantas explicações boas são reprovadas
 - [ ] Notebook 2: gerar as explicações do treino. O 4B pensa antes de explicar, com uma tentativa por
   questão e repetição só das que errar; o 9B entra nas que sobrarem. Fica o que chega no gabarito e
   passa no avaliador
