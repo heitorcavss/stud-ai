@@ -57,6 +57,8 @@ Limitações:
 O professor pensa antes de explicar, e o aluno aprende só a explicação pronta.
 Meta em Matemática: sair dos 82% do "só explicação" (39 s) e chegar perto dos 92% do
 "rascunho + explicação" (110 s), sem perder o tempo curto.
+**Acertar vem antes de ser rápido:** se o modelo treinado não chegar perto dos 92% sem rascunho, o tutor
+continua usando o rascunho.
 
 - [x] Medir rascunho + explicação juntos (`explicar.py --pensar`): 92% em Matemática, empatado com o
   só rascunho, mas com o dobro do tempo. É o formato do professor.
@@ -83,6 +85,11 @@ Meta em Matemática: sair dos 82% do "só explicação" (39 s) e chegar perto do
 
 - [ ] Rodar o `avaliar.py` e o `explicar.py` nos modelos treinados
 - [ ] Montar a tabela 2×2 (antes e depois do treino, 2B e 4B), com comparação pareada nas mesmas questões
+- [ ] Conferência com uma segunda tentativa: o tutor resolve duas vezes; se as letras baterem, explica; se
+  não baterem, pensa com rascunho; se a dúvida continuar, avisa o aluno em vez de explicar errado
+  - Indício nas 65 de Matemática (4B sem treino): quando as duas rodadas com rascunho deram a mesma letra,
+    59 de 60 estavam certas. Nas outras 5, as letras não bateram ou uma resposta foi cortada
+  - Falta medir com o modelo treinado, sem rascunho, e em questões novas
 
 ## Depois ⬜
 
@@ -94,4 +101,4 @@ Meta em Matemática: sair dos 82% do "só explicação" (39 s) e chegar perto do
 
 ## Decisões em aberto
 
-- Como fazer o modelo avisar quando não tem certeza, em vez de explicar errado?
+- Qual é o aviso para o aluno quando as tentativas não batem: mostrar a explicação com ressalva ou só dizer que não tem certeza?
