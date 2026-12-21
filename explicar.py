@@ -11,6 +11,7 @@ Uso:
     python explicar.py --modo gabarito
     python explicar.py --por-area 3 --areas Matemática Linguagens
     python explicar.py --modelo qwen3.5:2b --pensar
+    python explicar.py --professor --pensar             # prompt do professor da Fase 2
     python explicar.py --refazer-cortadas dados/explicacoes/<arquivo>.jsonl --limite-tokens 12000
 
 Salva cada explicação em dados/explicacoes/ (um .jsonl para análise e um .md para ler).
@@ -26,29 +27,9 @@ from pathlib import Path
 
 import ollama
 
+from prompts import INSTRUCAO_GABARITO, INSTRUCAO_PROFESSOR, INSTRUCAO_RESOLVER
+
 PASTA_SAIDA = Path("dados/explicacoes")
-
-INSTRUCAO_RESOLVER = (
-    "Você é um professor de cursinho pré-vestibular. Um estudante do ensino médio pediu ajuda "
-    "com a questão abaixo.\n"
-    "Explique em português do Brasil, de forma clara e didática:\n"
-    "1. o que a questão está pedindo;\n"
-    "2. qual conteúdo ou conceito ela usa;\n"
-    "3. a resolução passo a passo;\n"
-    "4. por que as outras alternativas estão erradas, quando isso ajudar.\n"
-    "Termine com uma linha no formato:\n"
-    "Resposta: X"
-)
-
-INSTRUCAO_GABARITO = (
-    "Você é um professor de cursinho pré-vestibular. Um estudante do ensino médio pediu ajuda "
-    "com a questão abaixo e já sabe o gabarito oficial.\n"
-    "Explique em português do Brasil, de forma clara e didática:\n"
-    "1. o que a questão está pedindo;\n"
-    "2. qual conteúdo ou conceito ela usa;\n"
-    "3. a resolução passo a passo, chegando ao gabarito;\n"
-    "4. por que as outras alternativas estão erradas, quando isso ajudar."
-)
 
 # "Resposta: C", "**Resposta:** C" ... (a última ocorrência é a resposta final)
 PADRAO_RESPOSTA = re.compile(r"resposta\W*\(?([A-E])\b", re.IGNORECASE)
@@ -69,11 +50,17 @@ def sortear(questoes, areas, por_area, semente):
     return escolhidas
 
 
-def montar_prompt(questao, modo):
+def escolher_instrucao(modo, professor=False):
+    if modo == "gabarito":
+        return INSTRUCAO_GABARITO
+    return INSTRUCAO_PROFESSOR if professor else INSTRUCAO_RESOLVER
+
+
+def montar_prompt(questao, modo, professor=False):
     alternativas = "\n".join(
         f"{letra}) {texto}" for letra, texto in questao["alternativas"].items() if texto
     )
-    instrucao = INSTRUCAO_RESOLVER if modo == "resolver" else INSTRUCAO_GABARITO
+    instrucao = escolher_instrucao(modo, professor)
     prompt = f"{instrucao}\n\nQuestão:\n{questao['enunciado']}\n\nAlternativas:\n{alternativas}"
     if modo == "gabarito":
         prompt += f"\n\nGabarito oficial: {questao['gabarito']}"
@@ -86,11 +73,11 @@ def questoes_cortadas(caminho, questoes):
     return [q for q in questoes if q["id"] in cortadas]
 
 
-def explicar(modelo, questao, modo, pensar, limite_tokens):
+def explicar(modelo, questao, modo, pensar, limite_tokens, professor=False):
     inicio = time.perf_counter()
     resposta = ollama.chat(
         model=modelo,
-        messages=[{"role": "user", "content": montar_prompt(questao, modo)}],
+        messages=[{"role": "user", "content": montar_prompt(questao, modo, professor)}],
         think=pensar,
         options={
             # Valores recomendados pela Qwen: 0,6 com thinking e 0,7 sem.
@@ -103,6 +90,7 @@ def explicar(modelo, questao, modo, pensar, limite_tokens):
     achados = PADRAO_RESPOSTA.findall(texto)
     return {
         "texto": texto,
+        "rascunho": resposta.message.thinking or "",
         "letra": achados[-1].upper() if achados else None,
         "tokens_gerados": resposta.eval_count or 0,
         "cortada": resposta.done_reason == "length",
@@ -115,6 +103,8 @@ def main():
     parser.add_argument("--arquivo", default="dados/processado/validacao.jsonl")
     parser.add_argument("--modelo", default="qwen3.5:4b")
     parser.add_argument("--modo", choices=["resolver", "gabarito"], default="resolver")
+    parser.add_argument("--professor", action="store_true",
+                        help="no modo resolver, usa o prompt do professor da Fase 2 (prompts.py)")
     parser.add_argument("--areas", nargs="+", default=["Matemática", "Ciências da Natureza"])
     parser.add_argument("--por-area", type=int, default=5)
     parser.add_argument("--semente", type=int, default=42, help="mesma semente = mesmas questões")
@@ -133,20 +123,21 @@ def main():
     if not questoes:
         print("Nenhuma questão para explicar.")
         return
-    print(f"{args.modelo} | modo {args.modo} | {'com' if args.pensar else 'sem'} thinking "
+    modo = "professor" if args.professor and args.modo == "resolver" else args.modo
+    print(f"{args.modelo} | modo {modo} | {'com' if args.pensar else 'sem'} thinking "
           f"| {len(questoes)} questões\n")
 
     PASTA_SAIDA.mkdir(parents=True, exist_ok=True)
     carimbo = datetime.now().strftime("%Y%m%d-%H%M%S")
-    nome = (f"{args.modelo.replace(':', '-').replace('/', '-')}_{args.modo}_"
+    nome = (f"{args.modelo.replace(':', '-').replace('/', '-')}_{modo}_"
             f"{'pensar' if args.pensar else 'direto'}_{carimbo}")
     caminho_jsonl = PASTA_SAIDA / f"{nome}.jsonl"
     caminho_md = PASTA_SAIDA / f"{nome}.md"
 
     with open(caminho_jsonl, "w", encoding="utf-8") as jsonl, open(caminho_md, "w", encoding="utf-8") as md:
-        md.write(f"# Explicações: {args.modelo}, modo {args.modo}\n\n")
+        md.write(f"# Explicações: {args.modelo}, modo {modo}\n\n")
         for numero, questao in enumerate(questoes, start=1):
-            r = explicar(args.modelo, questao, args.modo, args.pensar, args.limite_tokens)
+            r = explicar(args.modelo, questao, args.modo, args.pensar, args.limite_tokens, args.professor)
             acertou = r["letra"] == questao["gabarito"] if args.modo == "resolver" else None
             situacao = "cortou" if r["cortada"] else {True: "acertou", False: "errou", None: "-"}[acertou]
             print(f"[{numero:2}/{len(questoes)}] {questao['id']:24} {questao['area']:22} "
@@ -157,7 +148,9 @@ def main():
                 "id": questao["id"], "area": questao["area"], "gabarito": questao["gabarito"],
                 "modo": args.modo, "letra": r["letra"], "acertou": acertou, "cortada": r["cortada"],
                 "tokens_gerados": r["tokens_gerados"], "segundos": round(r["segundos"], 1),
-                "texto": r["texto"],
+                # O texto do prompt vai junto para saber qual versão gerou cada explicação.
+                "instrucao": escolher_instrucao(args.modo, args.professor),
+                "rascunho": r["rascunho"], "texto": r["texto"],
             }, ensure_ascii=False) + "\n")
             jsonl.flush()
 
