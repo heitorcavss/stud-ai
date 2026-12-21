@@ -12,6 +12,8 @@ Uso:
     python explicar.py --por-area 3 --areas Matemática Linguagens
     python explicar.py --modelo qwen3.5:2b --pensar
     python explicar.py --professor --pensar             # prompt do professor da Fase 2
+    python explicar.py --professor --pensar --arquivo dados/processado/treino.jsonl --fontes enem fuvest unicamp
+    python explicar.py --professor --pensar --arquivo dados/processado/treino.jsonl --ids enem_2011-2_q_160
     python explicar.py --refazer-cortadas dados/explicacoes/<arquivo>.jsonl --limite-tokens 12000
 
 Salva cada explicação em dados/explicacoes/ (um .jsonl para análise e um .md para ler).
@@ -106,8 +108,10 @@ def main():
     parser.add_argument("--professor", action="store_true",
                         help="no modo resolver, usa o prompt do professor da Fase 2 (prompts.py)")
     parser.add_argument("--areas", nargs="+", default=["Matemática", "Ciências da Natureza"])
+    parser.add_argument("--fontes", nargs="+", help="enem, fuvest, unicamp, ita, ime (padrão: todas)")
     parser.add_argument("--por-area", type=int, default=5)
     parser.add_argument("--semente", type=int, default=42, help="mesma semente = mesmas questões")
+    parser.add_argument("--ids", nargs="+", help="explica só essas questões, em vez de sortear")
     parser.add_argument("--pensar", action="store_true", help="liga o thinking do modelo")
     parser.add_argument("--limite-tokens", type=int,
                         help="máximo de tokens gerados (padrão: 4096 sem thinking, 16384 com)")
@@ -118,7 +122,14 @@ def main():
     todas = carregar_jsonl(args.arquivo)
     if args.refazer_cortadas:
         questoes = questoes_cortadas(args.refazer_cortadas, todas)
+    elif args.ids:
+        questoes = [q for q in todas if q["id"] in args.ids]
+        faltando = set(args.ids) - {q["id"] for q in questoes}
+        if faltando:
+            parser.error(f"questões que não estão em {args.arquivo}: {', '.join(sorted(faltando))}")
     else:
+        if args.fontes:
+            todas = [q for q in todas if q["fonte"] in args.fontes]
         questoes = sortear(todas, args.areas, args.por_area, args.semente)
     if not questoes:
         print("Nenhuma questão para explicar.")

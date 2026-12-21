@@ -61,7 +61,7 @@ Ele roda localmente e é feito com fine-tuning de um modelo open weight pequeno.
 2. **Linguagem de aluno:** analogias e palavras do dia a dia ("experiência", "simulador de treino").
 3. **Passo a passo:** todos os passos da resolução aparecem.
 4. **Conceito explícito:** quando a questão depende de conteúdo, definir o conceito antes de usar.
-5. **Alternativas:** é opcional. Só conta contra se confundir ou inventar motivo.
+5. **Alternativas erradas:** só se o aluno pedir. A explicação normal não comenta.
 6. **Português e tamanho:** sem erros e sem enrolação.
 
 Equação quebrada no enunciado (vinda do dataset) não conta contra o modelo.
