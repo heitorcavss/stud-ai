@@ -26,11 +26,25 @@ As regras do projeto estão no [MEMORY.md](MEMORY.md).
 | 4B, só a letra | 34% | 79% | 94% | 88% |
 | 4B, explicação sem thinking | 82% | – | – | – |
 | 4B, thinking | 94% | 98% | – | – |
+| 4B, thinking + explicação | 92% | – | – | – |
 | o3 (Alvorada, referência) | 97% | 99% | 99% | 97% |
 
 Margem de erro: ±3 a ±12 pontos, conforme o número de questões e o acerto.
 O 2B com thinking teve 10 respostas cortadas em 16 mil tokens; o 4B, nenhuma.
 Mediana de tokens com thinking em Matemática: 2B 6,5 mil, 4B 1,8 mil.
+
+4B em Matemática, nas mesmas 65 questões:
+
+| Formato | Acerto | Tokens (mediana) | Tempo (mediana) |
+|---|---|---|---|
+| Só explicação | 53 (82%) | 1,4 mil | 39 s |
+| Só rascunho (thinking) | 61 (94%) | 1,8 mil | 47 s |
+| Rascunho + explicação | 60 (92%) | 3,8 mil | 110 s |
+
+- Rascunho + explicação contra só explicação: acerta 8 a mais e erra 1 a mais. Pensar antes de explicar ajuda.
+- Contra só rascunho: diferença de uma questão, que é ruído. Uma questão foi cortada nos 16 mil tokens.
+- Em todos os formatos o 4B erra a q155 e a q173 de 2023. Com thinking, também erra a q159 de 2024.
+- No PC local, rascunho + explicação leva quase 2 minutos por questão. Encurtar isso pode ser um objetivo do treino.
 
 Limitações:
 - Só questões de texto, cerca de 70% de cada prova.
@@ -39,7 +53,8 @@ Limitações:
 
 ## Fase 2: Treino ⬜
 
-- [ ] Medir rascunho + explicação juntos (`explicar.py --pensar`)
+- [x] Medir rascunho + explicação juntos (`explicar.py --pensar`): 92% em Matemática, empatado com o
+  só rascunho, mas com o dobro do tempo. É o formato do tutor.
 - [ ] Notebook 1 no Colab: teste do caminho inteiro (treinar → converter para GGUF → carregar no Ollama)
 - [ ] Prompt do professor seguindo a rubrica v2: linguagem de aluno, conceito explícito, texto curto
 - [ ] Notebook 2: o professor gera as explicações do treino, e a gente guarda só as que chegam no gabarito
