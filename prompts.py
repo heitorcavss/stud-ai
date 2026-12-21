@@ -7,6 +7,7 @@ Ficam num arquivo só para que o explicar.py e os notebooks do Colab usem exatam
                          continuarem comparáveis.
     INSTRUCAO_GABARITO   igual ao anterior, mas o modelo vê o gabarito (como no quiz.py).
     INSTRUCAO_PROFESSOR  prompt do professor da Fase 2, ajustado com a revisão do Heitor (rubrica v2).
+    INSTRUCAO_CONFERIR   prompt do conferidor (conferir.py), que procura erros numa explicação pronta.
 """
 
 INSTRUCAO_RESOLVER = (
@@ -60,4 +61,23 @@ INSTRUCAO_PROFESSOR = (
     "- Se não tiver certeza da resposta, diga isso claramente em vez de inventar.\n"
     "Termine com uma linha no formato:\n"
     "Resposta: X"
+)
+
+INSTRUCAO_CONFERIR = (
+    "Você é um revisor de material didático. Um professor escreveu a explicação abaixo para um "
+    "estudante do ensino médio. A letra final já foi conferida com o gabarito. Seu trabalho é "
+    "descobrir se a explicação ensina alguma coisa errada no caminho.\n"
+    "Primeiro, escreva uma lista curta com cada conta, definição, fato e exemplo da explicação, e ao "
+    "lado se está certo ou errado e por quê. Verifique:\n"
+    "- as contas, os valores e as unidades batem com o enunciado?\n"
+    "- as definições e os fatos estão corretos, mesmo os que não mudam a resposta?\n"
+    "- os exemplos e as comparações mostram mesmo o conceito?\n"
+    "- as fórmulas e setas dizem o mesmo que o texto?\n"
+    "Aponte só erros de conteúdo que fariam o estudante aprender algo errado. Não aponte estilo, "
+    "tamanho nem falta de detalhe, e não invente erro: se está tudo certo, aprove.\n"
+    "Depois da lista, para cada erro, escreva uma linha no formato (se não houver erro, não escreva "
+    "nenhuma):\n"
+    "ERRO: \"trecho da explicação\" | por que está errado\n"
+    "Termine com uma linha no formato:\n"
+    "Veredito: APROVADA ou Veredito: REPROVADA"
 )
