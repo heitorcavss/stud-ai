@@ -71,7 +71,8 @@ continua usando o rascunho.
 - [x] Salvar o rascunho e o prompt usado em cada explicação (`explicar.py`)
 - [ ] Medir o 4B e o 2B **sem treino** com o prompt do professor, sem rascunho, nas 65 de Matemática.
   É o "antes" do treino: sem isso, não dá para separar o efeito do treino do efeito do prompt
-- [ ] Notebook 1 no Colab: teste do caminho inteiro com poucos exemplos (LoRA em 16 bits → GGUF → Ollama)
+- [ ] Notebook 1 no Colab (`notebooks/testar_treino.ipynb`): teste do caminho inteiro com poucos exemplos
+  (LoRA em 16 bits → GGUF → Ollama). Escrito, falta rodar na T4
 - [ ] Avaliador automático das explicações com a rubrica, conferido com uma amostra revisada à mão
   - Primeira versão: `conferir.py`, que relê cada explicação com a letra certa e reprova a que ensina
     algo errado. Em 10 explicações de treino, pegou 4 das 5 com erro conhecido (deixou passar o Cerrado
