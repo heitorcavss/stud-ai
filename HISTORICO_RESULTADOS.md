@@ -37,6 +37,7 @@ Tokens e tempo são a mediana por questão. A taxa só aparece com 50 questões 
 | 21/12/2026 20:23 | qwen3.5:4b | sim | V5 | Matemática e Natureza | treino | 5/5 | – | 0 | 4013 | 116 s | As 5 questões com erro da rodada das 19:17 |
 | 22/12/2026 20:10 | qwen3.5:4b | não | V5 | Matemática | validação | 49/65 | 75% ± 10 | 1 | 735 | 20 s |  |
 | 22/12/2026 20:50 | qwen3.5:2b | não | V5 | Matemática | validação | 26/65 | 40% ± 12 | 2 | 558 | 11 s |  |
+| 23/12/2026 12:00 | qwen3.5:4b | não | V6 | Matemática e Natureza | treino | 7/10 | – | 0 | 488 | 42 s |  |
 
 ## Escolha do professor (Colab, com rascunho, 10 questões de validação)
 
