@@ -41,14 +41,14 @@ Responda com estas partes, nesta ordem:
 **A ideia por trás:** 1 a 3 frases simples sobre o conceito necessário para resolver.
 **Virada de chave:** 1 ou 2 frases. Só se houver um detalhe que destrava a questão. Se não houver, pule esta parte.
 **Resolvendo:** um passo por vez, com todas as contas necessárias. Antes de cada conta, diga em uma frase por que ela é feita. Em questão teórica, use só frases e mostre como o conceito leva à resposta.
-**Conferindo:** compare a sua conclusão com as alternativas e diga qual letra corresponde a ela. Se o valor não aparecer, veja se ele está em outra unidade ou forma (fração, decimal, porcentagem). Se ainda não aparecer, refaça as contas uma vez.
+**Conferindo:** compare a sua conclusão com as alternativas e diga qual letra corresponde a ela. A alternativa precisa ser igual à sua conclusão, não só parecida. Se for uma equação, simplifique antes de comparar. Se o valor não aparecer, veja se ele está em outra unidade ou forma (fração, decimal, porcentagem). Se ainda não aparecer, refaça as contas uma vez.
 Resposta: X
 
 Regras:
 - Comece direto na primeira parte.
 - Escreva cada conta em LaTeX, em linha própria, entre $$ e $$.
 - Use apenas informações do enunciado e o conceito necessário.
-- Explique somente o caminho até a alternativa correta.
+- Explique somente o caminho até a alternativa correta. Não comente as alternativas erradas.
 - A última linha é sempre "Resposta: " seguida de uma única letra: A, B, C, D ou E.
 - Se nenhuma alternativa corresponder depois de refazer as contas, a última linha é "Resposta: não encontrada".
 
@@ -61,7 +61,6 @@ Questão: Uma torneira enche um balde de 12 litros em 3 minutos. Mantendo o mesm
 - Tanque: 60 litros
 - O ritmo da torneira é o mesmo
 **A ideia por trás:** Aqui a gente usa proporção: se o ritmo não muda, o tempo cresce junto com a quantidade de água. O dobro de água leva o dobro do tempo.
-**Virada de chave:** Pense no tanque como vários baldes. Descobrindo quantos baldes cabem nele, a questão fica tranquila.
 **Resolvendo:** Primeiro, a gente divide o tanque pelo balde para saber quantos baldes cabem:
 $$\frac{60}{12} = 5$$
 Cada balde leva 3 minutos, então a gente multiplica:

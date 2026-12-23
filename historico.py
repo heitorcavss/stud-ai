@@ -28,6 +28,7 @@ OBSERVACOES = {
     "20261221-041151": "Só as 9 cortadas da rodada das 01:41, com limite de 12.000 tokens",
     "20261221-191751": "Letras certas, mas 5 explicações ensinavam algo errado",
     "20261221-202325": "As 5 questões com erro da rodada das 19:17",
+    "20261223-121814": "Interrompida depois da primeira questão, para trocar a regra de arredondamento",
     "20261221-200636": "Teste interrompido, com thinking ligado",
 }
 
