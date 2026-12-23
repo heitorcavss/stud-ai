@@ -73,8 +73,12 @@ continua usando o rascunho.
   É o "antes" do treino: sem isso, não dá para separar o efeito do treino do efeito do prompt
   - Com o prompt V5: 4B 49/65 (75%), 20 s; 2B 26/65 (40%), 11 s. É daqui que o treino parte, e não dos 82%
     do prompt da Fase 1. Se o prompt mudar, medir de novo
-- [ ] Notebook 1 no Colab (`notebooks/testar_treino.ipynb`): teste do caminho inteiro com poucos exemplos
-  (LoRA em 16 bits → GGUF → Ollama). Escrito, falta rodar na T4
+- [x] Notebook 1 no Colab (`notebooks/testar_treino.ipynb`): teste do caminho inteiro com poucos exemplos
+  (LoRA em 16 bits → GGUF → Ollama). Com o 4B, funcionou do treino na T4 até o Ollama do PC
+  - Memória: pico de 11,6 de 14,6 GB com 3.072 tokens. Conversão: 21 min, arquivo de 2,6 GB
+  - No PC, a marca de teste apareceu nas 2 perguntas (uma delas de assunto fora do treino), o modelo parou
+    sozinho e coube inteiro na GPU. O `qwen3.5:4b` original não escreve a marca
+  - Só prova que o caminho funciona: foram 40 exemplos inventados, e não mede qualidade. O 2B não foi testado
 - [ ] Avaliador automático das explicações com a rubrica, conferido com uma amostra revisada à mão
   - Primeira versão: `conferir.py`, que relê cada explicação com a letra certa e reprova a que ensina
     algo errado. Em 10 explicações de treino, pegou 4 das 5 com erro conhecido (deixou passar o Cerrado
