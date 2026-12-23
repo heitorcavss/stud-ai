@@ -19,6 +19,10 @@ Ele roda localmente e é feito com fine-tuning de um modelo open weight pequeno.
 - Respostas e textos em português do Brasil.
 - O Heitor já programa bem em Python: explicações de código curtas e diretas.
 - Rodar os scripts com `.venv\Scripts\python.exe -X utf8 <script>.py`.
+- **Guardar sempre o histórico.** Toda versão do prompt do professor entra no
+  [HISTORICO_PROMPTS.md](HISTORICO_PROMPTS.md), com o texto completo, o motivo e o resultado, antes de rodar.
+  Depois de cada medição, rodar o `historico.py`, que refaz o [HISTORICO_RESULTADOS.md](HISTORICO_RESULTADOS.md).
+  Resultados antigos em `dados/` não são apagados nem sobrescritos.
 - **Rodadas longas na GPU** (mais de alguns minutos) só começam quando o Heitor autorizar,
   porque ele usa o PC para outras coisas.
 

@@ -66,11 +66,13 @@ continua usando o rascunho.
   os dois acertaram 10/10; nota média 9B 8,75 e 4B 9,04 (placar 4 a 4, 2 empates); o 4B é 2× mais rápido.
   **Decisão:** o 4B é o professor principal (autodestilação) e o 9B
   entra só nas questões que o 4B errar em todas as tentativas.
-- [ ] Fechar o prompt do professor (`prompts.py`) com a revisão das 10 questões. Ajustes depois disso
+- [ ] Fechar o prompt do professor (`prompts.py`, versões no [HISTORICO_PROMPTS.md](HISTORICO_PROMPTS.md)) com a revisão das 10 questões. Ajustes depois disso
   usam questões de treino, porque essas 10 são da validação
 - [x] Salvar o rascunho e o prompt usado em cada explicação (`explicar.py`)
-- [ ] Medir o 4B e o 2B **sem treino** com o prompt do professor, sem rascunho, nas 65 de Matemática.
+- [x] Medir o 4B e o 2B **sem treino** com o prompt do professor, sem rascunho, nas 65 de Matemática.
   É o "antes" do treino: sem isso, não dá para separar o efeito do treino do efeito do prompt
+  - Com o prompt V5: 4B 49/65 (75%), 20 s; 2B 26/65 (40%), 11 s. É daqui que o treino parte, e não dos 82%
+    do prompt da Fase 1. Se o prompt mudar, medir de novo
 - [ ] Notebook 1 no Colab (`notebooks/testar_treino.ipynb`): teste do caminho inteiro com poucos exemplos
   (LoRA em 16 bits → GGUF → Ollama). Escrito, falta rodar na T4
 - [ ] Avaliador automático das explicações com a rubrica, conferido com uma amostra revisada à mão
