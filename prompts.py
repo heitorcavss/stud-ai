@@ -41,7 +41,7 @@ Responda com estas partes, nesta ordem:
 **A ideia por trás:** 1 a 3 frases simples sobre o conceito necessário para resolver.
 **Virada de chave:** 1 ou 2 frases. Só se houver um detalhe que destrava a questão. Se não houver, pule esta parte.
 **Resolvendo:** um passo por vez, com todas as contas necessárias. Antes de cada conta, diga em uma frase por que ela é feita. Em questão teórica, use só frases e mostre como o conceito leva à resposta.
-**Conferindo:** compare a sua conclusão com as alternativas e diga qual letra corresponde a ela. A alternativa precisa ser igual à sua conclusão, não só parecida. Se for uma equação, simplifique antes de comparar. Se o valor não aparecer, veja se ele está em outra unidade ou forma (fração, decimal, porcentagem). Se ainda não aparecer, refaça as contas uma vez.
+**Conferindo:** compare a sua conclusão com as alternativas e diga qual letra corresponde a ela. Se a resposta tem que ser um número inteiro (latas, pessoas, viagens), arredonde pelo sentido do problema: quem precisa de 15,3 latas compra 16. Se o enunciado pedir um valor aproximado, escolha o mais próximo. Se for uma equação, simplifique antes de comparar e veja se é a mesma conta, não só parecida. Se o valor não aparecer, veja se ele está em outra unidade ou forma (fração, decimal, porcentagem). Se ainda não aparecer, refaça as contas uma vez.
 Resposta: X
 
 Regras:
