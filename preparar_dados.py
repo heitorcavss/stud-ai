@@ -22,8 +22,8 @@ Cada linha da saída é uma questão em JSON:
     id, fonte, prova, ano, area, enunciado,
     alternativas {"A": ..., "E": ...}, gabarito, cita_figura
 
-Área: no ENEM sai da posição da questão na prova; nos outros vestibulares
-sai do rótulo de matéria do dataset, agrupado nas 4 áreas do ENEM.
+Área: no ENEM sai da posição da questão na prova (exceções em AREA_MANUAL); nos outros
+vestibulares sai do rótulo de matéria do dataset, agrupado nas 4 áreas do ENEM.
 
 Divisão:
     validação = ENEM 2022, 2023 e 2024 (provas inteiras, todas as matérias)
@@ -103,6 +103,9 @@ FIGURA_MANUAL = {
     "enem_2022-1_q_39": "o Texto I é uma obra de arte (Donald Judd) que só aparece como legenda",
 }
 
+# A numeração do ENEM 2018 veio trocada no dataset: estas são de Natureza, mas têm número de Matemática (136-180).
+AREA_MANUAL = {f"enem_2018-2_q_{numero}": "Ciências da Natureza" for numero in (161, 163, 164, 165, 167, 169)}
+
 
 def area_enem(ano, prova, numero):
     """
@@ -139,6 +142,7 @@ def converter(linha):
         area = area_enem(ano, linha["exam_name"], int(linha["question_number"]))
     else:
         area = AREA_POR_MATERIA.get(linha["subject"], "Outra")
+    area = AREA_MANUAL.get(linha["question_id"], area)
 
     return {
         "id": linha["question_id"],

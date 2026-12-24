@@ -111,8 +111,13 @@ continua usando o rascunho.
     (lista das 15 excluídas em `dados/treino/excluidas_piloto.txt`)
   - Limitação: quem revisou o conteúdo foi o Claude, e o Heitor aprovou os cortes. Antes do treino grande, pedir a
     alguém de Matemática para olhar umas 10
-  - [ ] **ENEM 2018 com a área trocada:** 6 questões marcadas como Matemática são de Natureza (números 161, 163, 164,
-    165, 167 e 169). Corrigir antes de gerar o resto das 365. A validação foi checada e não tem esse problema
+  - [x] **ENEM 2018 com a área trocada:** 6 questões marcadas como Matemática são de Natureza (números 161, 163, 164,
+    165, 167 e 169), porque a numeração veio errada no dataset. Corrigido no `preparar_dados.py` (`AREA_MANUAL`).
+    A validação foi checada e não tem esse problema
+  - **Resto das explicações, preparado em 24/12/2026:** sem essas 6, são 360 questões de Matemática. Tirando as já
+    tentadas no piloto e uma da Fuvest 2019 com id repetido, faltam **261**. O `notebooks/gerar_explicacoes_kaggle.ipynb`
+    usa as duas GPUs do Kaggle, repete só as que errarem e continua de onde parou. Estimativa de 5 a 6 h.
+    Rodando no Kaggle desde 24/12/2026 (a 1ª versão caiu na instalação do Ollama, já corrigida)
 - [ ] Treinar o 4B (principal) e o 2B (comparação) com LoRA, só com a explicação (sem o rascunho)
   - `notebooks/treinar.ipynb`, para o **Kaggle** (o Colab ficou sem cota de GPU). LoRA r=16, 3 épocas, 8 explicações
     separadas para ver se o modelo está decorando. O código foi testado no PC com um modelo minúsculo e sem GPU;
@@ -126,14 +131,23 @@ continua usando o rascunho.
     mostram só a conta pronta, sem o raciocínio que levou a ela. Em 5 das 12 perdidas, o modelo original gastava mais
     de 1.400 tokens e o treinado gastou de 240 a 719. As outras são deslize de conta ou de leitura
   - Pela regra já decidida (acerto antes de velocidade), o tutor continua sendo o 4B original **com rascunho** (60/65).
-    Não gerar o resto das 365 nesse formato
+    Para o 4B, não vale gerar o resto das 365 nesse formato (para o 2B, vale: ver abaixo)
   - **Próximo: treinar o 2B com as mesmas 75 explicações (decidido em 24/12/2026).** No 4B, o aluno era o próprio
     professor e tinha pouco a aprender. O 2B acerta 22/65 direto e 46/65 pensando antes, então tem espaço para subir.
     A pergunta é se o 2B treinado acerta mais que o 2B sem treino, e não se ele alcança o 4B
   - Regra combinada **antes** de ver o resultado, nas mesmas 65 e sem rascunho (antes: 22/65):
     33 ou mais = o treino ajudou, gerar o resto das explicações; 27 a 32 = bom sinal sem prova, testar com mais exemplos;
     26 ou menos = a receita não funciona, mudar as explicações
-  - [ ] Treinar o 2B no Kaggle (mesma receita do 4B, só muda o `TAMANHO`) e medir
+  - 1ª rodada do 2B (24/12/2026): treinou sem erro em 16 min, loss nas separadas 0,764 / 0,678 / 0,681 / 0,701. Mas saiu
+    em **Q4_K_M**, e o `qwen3.5:2b` do Ollama é **Q8_0**: a comparação não seria justa. Percebido **antes** de medir.
+    O notebook agora usa a compressão do modelo original. O 4B não tem esse problema (os dois são Q4_K_M)
+  - [x] **2B treinado em Q8_0, medido nas 65 (24/12/2026): 29/65 (45%), contra 22/65 (34%) antes do treino.** Ganhou 12
+    questões e perdeu 5 (p = 0,14). Pela regra combinada, é **bom sinal, sem prova**: testar com mais exemplos.
+    Tempo de 26 para 14 min, e respostas cortadas de 7 para 1
+  - Cuidados: o mesmo 2B sem treino fez 26/65 com o prompt V5, então parte da diferença pode ser sorteio. E letra certa
+    não garante conta certa: na `enem_2024-2_q_177` ele acertou a letra com o raciocínio errado
+  - [ ] Rodar a geração das 261 no Kaggle, passar o `conferir.py`, revisar, treinar o 2B de novo e medir.
+    Vale a mesma régua: 33 ou mais nas 65 = o treino ajudou
 
 ## Fase 3: Avaliar o modelo treinado ⬜
 
