@@ -48,6 +48,7 @@ Tokens e tempo são a mediana por questão. A taxa só aparece com 50 questões 
 | 23/12/2026 20:59 | qwen3.5:2b | não | V10 | Matemática | validação | 22/65 | 34% ± 12 | 7 | 629 | 12 s |  |
 | 24/12/2026 12:41 | qwen3.5:4b | sim | V10 | Matemática | treino | 9/9 | – | 0 | 4878 | 130 s | As 9 questões do treino piloto que faltavam quando a GPU do Colab acabou |
 | 24/12/2026 15:13 | stud-ai-piloto-4b | não | V10 | Matemática | validação | 41/65 | 63% ± 12 | 4 | 434 | 12 s | 4B treinado com as 67 explicações do piloto (3 épocas), sem rascunho |
+| 24/12/2026 16:54 | stud-ai-piloto-2b-q8 | não | V10 | Matemática | validação | 29/65 | 45% ± 12 | 1 | 458 | 9 s | 2B treinado com as mesmas 67 explicações (3 épocas, Q8_0), sem rascunho |
 
 ## Escolha do professor (Colab, com rascunho, 10 questões de validação)
 

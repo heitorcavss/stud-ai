@@ -32,6 +32,7 @@ OBSERVACOES = {
     "20261223-180008": "Interrompida depois da primeira questão, porque o PC ia ser usado para outra coisa",
     "20261224-124152": "As 9 questões do treino piloto que faltavam quando a GPU do Colab acabou",
     "20261224-151351": "4B treinado com as 67 explicações do piloto (3 épocas), sem rascunho",
+    "20261224-165431": "2B treinado com as mesmas 67 explicações (3 épocas, Q8_0), sem rascunho",
     "20261221-200636": "Teste interrompido, com thinking ligado",
 }
 
