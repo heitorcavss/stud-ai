@@ -66,13 +66,20 @@ continua usando o rascunho.
   os dois acertaram 10/10; nota média 9B 8,75 e 4B 9,04 (placar 4 a 4, 2 empates); o 4B é 2× mais rápido.
   **Decisão:** o 4B é o professor principal (autodestilação) e o 9B
   entra só nas questões que o 4B errar em todas as tentativas.
-- [ ] Fechar o prompt do professor (`prompts.py`, versões no [HISTORICO_PROMPTS.md](HISTORICO_PROMPTS.md)) com a revisão das 10 questões. Ajustes depois disso
+- [x] Fechar o prompt do professor (`prompts.py`, versões no [HISTORICO_PROMPTS.md](HISTORICO_PROMPTS.md)) com a revisão das 10 questões. Ajustes depois disso
   usam questões de treino, porque essas 10 são da validação
+  - Aprovado pelo Heitor e já na V10: sem gírias, avisar antes de simplificar (a V9 escreveu "R$ 100 por km"
+    no lugar de R$ 100 mil) e alternativas erradas fora da explicação
+  - **Fechado na V10 (23/12/2026):** 12/12 com rascunho, sem gírias e sem comentar erradas. As 12 questões são as
+    mesmas usadas para ajustar o prompt, então o 12/12 não garante o mesmo nas outras. Sobraram deslizes de
+    conteúdo que não mudam a letra, e pegar isso fica com o conferidor
 - [x] Salvar o rascunho e o prompt usado em cada explicação (`explicar.py`)
 - [x] Medir o 4B e o 2B **sem treino** com o prompt do professor, sem rascunho, nas 65 de Matemática.
   É o "antes" do treino: sem isso, não dá para separar o efeito do treino do efeito do prompt
   - Com o prompt V5: 4B 49/65 (75%), 20 s; 2B 26/65 (40%), 11 s. É daqui que o treino parte, e não dos 82%
     do prompt da Fase 1. Se o prompt mudar, medir de novo
+  - **Com a V10, a versão fechada (é o "antes" que vale): 4B 47/65 (72%), 16 s; 2B 22/65 (34%), 12 s.** Empate com
+    a V5 dentro da margem. Em cada modelo, 7 respostas bateram no limite de 4.096 tokens, todas erradas
 - [x] Notebook 1 no Colab (`notebooks/testar_treino.ipynb`): teste do caminho inteiro com poucos exemplos
   (LoRA em 16 bits → GGUF → Ollama). Com o 4B, funcionou do treino na T4 até o Ollama do PC
   - Memória: pico de 11,6 de 14,6 GB com 3.072 tokens. Conversão: 21 min, arquivo de 2,6 GB
@@ -90,6 +97,10 @@ continua usando o rascunho.
   - Começar com ENEM, Fuvest e Unicamp: 1.277 questões de Matemática e Natureza sem figura
     (ITA e IME são mais 624, bem mais difíceis)
   - Testar o vLLM na T4; se não rodar, usar o Ollama em partes
+  - **Começar por um treino piloto (decidido em 23/12/2026):** 100 questões de Matemática
+    (`notebooks/gerar_explicacoes.ipynb`, umas 3 h com o Ollama e sem o 9B), treinar o 4B com elas e medir nas 65.
+    Se melhorar ou empatar, já no formato certo, gerar o resto das 365; se piorar, corrigir antes de gastar o
+    resto do tempo. Com 65 questões, a margem é de uns 10 pontos, então o piloto não enxerga melhora pequena
 - [ ] Treinar o 4B (principal) e o 2B (comparação) com LoRA, só com a explicação (sem o rascunho)
 
 ## Fase 3: Avaliar o modelo treinado ⬜
