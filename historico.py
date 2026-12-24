@@ -29,6 +29,7 @@ OBSERVACOES = {
     "20261221-191751": "Letras certas, mas 5 explicações ensinavam algo errado",
     "20261221-202325": "As 5 questões com erro da rodada das 19:17",
     "20261223-121814": "Interrompida depois da primeira questão, para trocar a regra de arredondamento",
+    "20261223-180008": "Interrompida depois da primeira questão, porque o PC ia ser usado para outra coisa",
     "20261221-200636": "Teste interrompido, com thinking ligado",
 }
 
