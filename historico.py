@@ -30,6 +30,8 @@ OBSERVACOES = {
     "20261221-202325": "As 5 questões com erro da rodada das 19:17",
     "20261223-121814": "Interrompida depois da primeira questão, para trocar a regra de arredondamento",
     "20261223-180008": "Interrompida depois da primeira questão, porque o PC ia ser usado para outra coisa",
+    "20261224-124152": "As 9 questões do treino piloto que faltavam quando a GPU do Colab acabou",
+    "20261224-151351": "4B treinado com as 67 explicações do piloto (3 épocas), sem rascunho",
     "20261221-200636": "Teste interrompido, com thinking ligado",
 }
 
@@ -49,10 +51,12 @@ def versoes_do_prompt():
 def ler_nome(caminho):
     """qwen3.5-4b_professor_pensar_20261221-165314 -> (qwen3.5:4b, [professor, pensar], carimbo)"""
     partes = caminho.stem.split("_")
-    return re.sub(r"-(\d+b)$", r":\1", partes[0]), partes[1:-1], partes[-1]
+    return re.sub(r"^(qwen.*)-(\d+b)$", r"\1:\2", partes[0]), partes[1:-1], partes[-1]
 
 
 def quando(carimbo):
+    if carimbo.startswith("tentativas"):  # arquivo que veio do Colab, sem data no nome
+        return "Colab, 24/12/2026"
     return datetime.strptime(carimbo, "%Y%m%d-%H%M%S").strftime("%d/%m/%Y %H:%M")
 
 
@@ -81,7 +85,7 @@ def tabela(cabecalho, linhas):
 def rodadas(pasta, validacao, versoes):
     """Uma linha por rodada, ou uma por área nas rodadas grandes com várias áreas."""
     saida = []
-    for caminho in sorted((DADOS / pasta).glob("qwen*.jsonl"), key=lambda c: ler_nome(c)[2]):
+    for caminho in sorted((DADOS / pasta).glob("*_20*-*.jsonl"), key=lambda c: ler_nome(c)[2]):
         modelo, modos, carimbo = ler_nome(caminho)
         linhas = carregar_jsonl(caminho)
         if not linhas:

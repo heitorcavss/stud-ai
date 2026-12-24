@@ -46,6 +46,8 @@ Tokens e tempo são a mediana por questão. A taxa só aparece com 50 questões 
 | 23/12/2026 18:47 | qwen3.5:4b | sim | V10 | Matemática e Natureza | treino | 12/12 | – | 0 | 4158 | 117 s |  |
 | 23/12/2026 20:26 | qwen3.5:4b | não | V10 | Matemática | validação | 47/65 | 72% ± 11 | 7 | 590 | 16 s |  |
 | 23/12/2026 20:59 | qwen3.5:2b | não | V10 | Matemática | validação | 22/65 | 34% ± 12 | 7 | 629 | 12 s |  |
+| 24/12/2026 12:41 | qwen3.5:4b | sim | V10 | Matemática | treino | 9/9 | – | 0 | 4878 | 130 s | As 9 questões do treino piloto que faltavam quando a GPU do Colab acabou |
+| 24/12/2026 15:13 | stud-ai-piloto-4b | não | V10 | Matemática | validação | 41/65 | 63% ± 12 | 4 | 434 | 12 s | 4B treinado com as 67 explicações do piloto (3 épocas), sem rascunho |
 
 ## Escolha do professor (Colab, com rascunho, 10 questões de validação)
 
@@ -63,3 +65,5 @@ Nota média do Heitor na revisão cega: 4B 9,04 e 9B 8,75.
 | 21/12/2026 20:06 | qwen3.5:4b | 21/12/2026 19:17 | 1/1 | Teste interrompido, com thinking ligado |
 | 21/12/2026 20:16 | qwen3.5:4b | 21/12/2026 19:17 | 5/10 |  |
 | 21/12/2026 20:33 | qwen3.5:4b | 21/12/2026 20:23 | 4/5 |  |
+| 24/12/2026 13:09 | qwen3.5:4b | 24/12/2026 12:41 | 6/9 |  |
+| 24/12/2026 13:13 | qwen3.5:4b | Colab, 24/12/2026 | 65/81 |  |

@@ -101,7 +101,39 @@ continua usando o rascunho.
     (`notebooks/gerar_explicacoes.ipynb`, umas 3 h com o Ollama e sem o 9B), treinar o 4B com elas e medir nas 65.
     Se melhorar ou empatar, já no formato certo, gerar o resto das 365; se piorar, corrigir antes de gastar o
     resto do tempo. Com 65 questões, a margem é de uns 10 pontos, então o piloto não enxerga melhora pequena
+  - **Geração do piloto feita (24/12/2026):** 90 das 100 com a letra certa, na primeira tentativa. O Colab fez 91
+    (81 certas) até acabar a cota de GPU, e o PC fez as 9 que faltavam (9 certas). As 10 erradas não foram
+    repetidas. O `montar_treino.py` junta tudo em `dados/treino/piloto.jsonl`
+  - [x] Passar o `conferir.py` nas 90: ele deixou 19 suspeitas. Relidas todas pelo Claude, saíram 11 e ficaram **79**.
+    Das 19, só 7 tinham problema de verdade; das 71 aprovadas, 4 tinham. Ou seja, o conferidor sozinho não basta.
+    Motivos em `dados/treino/revisao_piloto.md`
+  - [x] Segunda olhada em 20 das 79: saíram mais 4, quase todas por pular um passo importante. **O piloto fechou com 75**
+    (lista das 15 excluídas em `dados/treino/excluidas_piloto.txt`)
+  - Limitação: quem revisou o conteúdo foi o Claude, e o Heitor aprovou os cortes. Antes do treino grande, pedir a
+    alguém de Matemática para olhar umas 10
+  - [ ] **ENEM 2018 com a área trocada:** 6 questões marcadas como Matemática são de Natureza (números 161, 163, 164,
+    165, 167 e 169). Corrigir antes de gerar o resto das 365. A validação foi checada e não tem esse problema
 - [ ] Treinar o 4B (principal) e o 2B (comparação) com LoRA, só com a explicação (sem o rascunho)
+  - `notebooks/treinar.ipynb`, para o **Kaggle** (o Colab ficou sem cota de GPU). LoRA r=16, 3 épocas, 8 explicações
+    separadas para ver se o modelo está decorando. O código foi testado no PC com um modelo minúsculo e sem GPU;
+    rodou no Kaggle em 24/12/2026: 27 min no total, 12,5 de treino, pico de 13,4 GB
+  - Erro (loss) nas 8 separadas: 0,539 antes, **0,472** na 1ª época, 0,473 na 2ª e 0,499 na 3ª. O modelo exportado é o
+    da 3ª, que já dá sinal de decorar. O LoRA das três épocas ficou salvo no Output do Kaggle
+  - [x] **Medido nas 65 (24/12/2026): 41/65 (63%), contra 47/65 (72%) antes do treino.** Ganhou 6 questões e perdeu 12
+    (p = 0,24: não dá para afirmar que piorou, mas não melhorou). Em compensação, ficou 25% mais rápido (24 min contra
+    32) e teve 4 respostas cortadas, contra 7
+  - Hipótese para a queda: ele aprendeu a responder curto (mediana de 590 para 434 tokens). As explicações do treino
+    mostram só a conta pronta, sem o raciocínio que levou a ela. Em 5 das 12 perdidas, o modelo original gastava mais
+    de 1.400 tokens e o treinado gastou de 240 a 719. As outras são deslize de conta ou de leitura
+  - Pela regra já decidida (acerto antes de velocidade), o tutor continua sendo o 4B original **com rascunho** (60/65).
+    Não gerar o resto das 365 nesse formato
+  - **Próximo: treinar o 2B com as mesmas 75 explicações (decidido em 24/12/2026).** No 4B, o aluno era o próprio
+    professor e tinha pouco a aprender. O 2B acerta 22/65 direto e 46/65 pensando antes, então tem espaço para subir.
+    A pergunta é se o 2B treinado acerta mais que o 2B sem treino, e não se ele alcança o 4B
+  - Regra combinada **antes** de ver o resultado, nas mesmas 65 e sem rascunho (antes: 22/65):
+    33 ou mais = o treino ajudou, gerar o resto das explicações; 27 a 32 = bom sinal sem prova, testar com mais exemplos;
+    26 ou menos = a receita não funciona, mudar as explicações
+  - [ ] Treinar o 2B no Kaggle (mesma receita do 4B, só muda o `TAMANHO`) e medir
 
 ## Fase 3: Avaliar o modelo treinado ⬜
 
