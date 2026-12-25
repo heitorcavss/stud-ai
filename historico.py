@@ -33,6 +33,14 @@ OBSERVACOES = {
     "20261224-124152": "As 9 questões do treino piloto que faltavam quando a GPU do Colab acabou",
     "20261224-151351": "4B treinado com as 67 explicações do piloto (3 épocas), sem rascunho",
     "20261224-165431": "2B treinado com as mesmas 67 explicações (3 épocas, Q8_0), sem rascunho",
+    "20261224-222400": "As 246 do Kaggle. Relidas pelo Claude: saíram 52, e 24 delas o conferidor tinha aprovado",
+    "20261225-003844": "2B treinado do zero com 261 explicações (3 épocas, Q8_0), sem rascunho",
+    "20261225-005707": "Repetição 1 do 2B treinado com 261",
+    "20261225-011340": "Repetição 1 do 2B sem treino",
+    "20261225-014106": "Repetição 2 do 2B treinado com 261",
+    "20261225-015457": "Repetição 2 do 2B sem treino",
+    "20261225-043709": "2B treinado com o rascunho do 4B (243 questões, 2ª época, Q8_0)",
+    "20261225-070752": "2B sem treino, com o mesmo prompt. Parou em 35 das 65; nessas 35 o treinado fez 24",
     "20261221-200636": "Teste interrompido, com thinking ligado",
 }
 
@@ -58,6 +66,8 @@ def ler_nome(caminho):
 def quando(carimbo):
     if carimbo.startswith("tentativas"):  # arquivo que veio do Colab, sem data no nome
         return "Colab, 24/12/2026"
+    if carimbo.endswith("_kaggle"):
+        return "Kaggle, 24/12/2026"
     return datetime.strptime(carimbo, "%Y%m%d-%H%M%S").strftime("%d/%m/%Y %H:%M")
 
 

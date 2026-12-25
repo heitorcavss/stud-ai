@@ -49,6 +49,13 @@ Tokens e tempo são a mediana por questão. A taxa só aparece com 50 questões 
 | 24/12/2026 12:41 | qwen3.5:4b | sim | V10 | Matemática | treino | 9/9 | – | 0 | 4878 | 130 s | As 9 questões do treino piloto que faltavam quando a GPU do Colab acabou |
 | 24/12/2026 15:13 | stud-ai-piloto-4b | não | V10 | Matemática | validação | 41/65 | 63% ± 12 | 4 | 434 | 12 s | 4B treinado com as 67 explicações do piloto (3 épocas), sem rascunho |
 | 24/12/2026 16:54 | stud-ai-piloto-2b-q8 | não | V10 | Matemática | validação | 29/65 | 45% ± 12 | 1 | 458 | 9 s | 2B treinado com as mesmas 67 explicações (3 épocas, Q8_0), sem rascunho |
+| 25/12/2026 00:38 | stud-ai-completo-2b-q8 | não | V10 | Matemática | validação | 31/65 | 48% ± 12 | 2 | 390 | 7 s | 2B treinado do zero com 261 explicações (3 épocas, Q8_0), sem rascunho |
+| 25/12/2026 00:57 | stud-ai-completo-2b-q8 | não | V10 | Matemática | validação | 27/65 | 42% ± 12 | 2 | 390 | 8 s | Repetição 1 do 2B treinado com 261 |
+| 25/12/2026 01:13 | qwen3.5:2b | não | V10 | Matemática | validação | 23/65 | 35% ± 12 | 8 | 672 | 13 s | Repetição 1 do 2B sem treino |
+| 25/12/2026 01:41 | stud-ai-completo-2b-q8 | não | V10 | Matemática | validação | 31/65 | 48% ± 12 | 3 | 438 | 8 s | Repetição 2 do 2B treinado com 261 |
+| 25/12/2026 01:54 | qwen3.5:2b | não | V10 | Matemática | validação | 28/65 | 43% ± 12 | 7 | 636 | 12 s | Repetição 2 do 2B sem treino |
+| 25/12/2026 04:37 | stud-ai-rascunho-2b-q8 | sim | V10 | Matemática | validação | 38/65 | 58% ± 12 | 13 | 4863 | 91 s | 2B treinado com o rascunho do 4B (243 questões, 2ª época, Q8_0) |
+| 25/12/2026 07:07 | qwen3.5:2b | sim | V10 | Matemática | validação | 28/35 | – | 3 | 6597 | 125 s | 2B sem treino, com o mesmo prompt. Parou em 35 das 65; nessas 35 o treinado fez 24 |
 
 ## Escolha do professor (Colab, com rascunho, 10 questões de validação)
 
@@ -68,3 +75,4 @@ Nota média do Heitor na revisão cega: 4B 9,04 e 9B 8,75.
 | 21/12/2026 20:33 | qwen3.5:4b | 21/12/2026 20:23 | 4/5 |  |
 | 24/12/2026 13:09 | qwen3.5:4b | 24/12/2026 12:41 | 6/9 |  |
 | 24/12/2026 13:13 | qwen3.5:4b | Colab, 24/12/2026 | 65/81 |  |
+| 24/12/2026 22:24 | qwen3.5:4b | Kaggle, 24/12/2026 | 185/246 | As 246 do Kaggle. Relidas pelo Claude: saíram 52, e 24 delas o conferidor tinha aprovado |

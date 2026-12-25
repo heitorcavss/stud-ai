@@ -51,7 +51,7 @@ Limitações:
 - Os modelos podem ter visto essas provas no pré-treino.
 - No Alvorada, os modelos responderam só com JSON, então a comparação com eles é aproximada.
 
-## Fase 2: Treino ⬜
+## Fase 2: Treino ✅ (encerrada em 25/12/2026, sem ganho de acerto provado)
 
 **Foco (decidido em 2026-12-21):** explicar bem **direto, sem rascunho**, de forma assertiva e rápida.
 O professor pensa antes de explicar, e o aluno aprende só a explicação pronta.
@@ -146,10 +146,71 @@ continua usando o rascunho.
     Tempo de 26 para 14 min, e respostas cortadas de 7 para 1
   - Cuidados: o mesmo 2B sem treino fez 26/65 com o prompt V5, então parte da diferença pode ser sorteio. E letra certa
     não garante conta certa: na `enem_2024-2_q_177` ele acertou a letra com o raciocínio errado
-  - [ ] Rodar a geração das 261 no Kaggle, passar o `conferir.py`, revisar, treinar o 2B de novo e medir.
-    Vale a mesma régua: 33 ou mais nas 65 = o treino ajudou
+  - [x] **Geração das 261 no Kaggle (24/12/2026):** 246 com a letra certa (239 na 1ª tentativa), em 4,8 h
+  - [x] **Revisão das 246:** o Claude leu todas e o `conferir.py` apontou 61. Saíram **52** e ficaram **194**. Os motivos mais
+    comuns: enunciado quebrado no dataset, conceito errado e conta pronta sem explicar. Só 3 das 52 saíram por causa do
+    conferidor; o resto a leitura já tinha pego. Lista em `dados/treino/kaggle_261/reprovadas.txt`
+  - [x] **2B treinado do zero com o arquivo completo (25/12/2026):** 75 do piloto + 194 novas = 269, sendo 261 para treinar e
+    8 separadas. 16 min de treino, 24 no total. Loss nas separadas: 0,665 antes, **0,536** na 1ª época, 0,545 na 2ª e
+    0,579 na 3ª (o modelo exportado é o da 3ª)
+  - [x] **Medido nas 65 (25/12/2026): 31/65 (48%).** Pela régua, continua **bom sinal, sem prova** (faltaram 2 para 33)
+    - Contra o 2B sem treino (22/65): ganhou 12 questões e perdeu 3 (p = 0,035)
+    - Contra o piloto (29/65): ganhou 12 e perdeu 10 (p = 0,83). Quase 4 vezes mais explicações não deram melhora visível
+    - Tempo de 26 para 14 min, e respostas cortadas de 7 para 2
+  - Cuidado com o p = 0,035: a régua combinada antes era a dos 33 acertos, as mesmas 65 já foram usadas em várias
+    medições, e o 2B sem treino já fez 26/65 com o prompt V5. As respostas têm sorteio (temperatura 0,7), então uma rodada
+    só de cada modelo não separa o treino da sorte
+  - [x] **Repetir a medição do 2B sem treino e do treinado (261), mais 2 vezes cada, autorizado em 25/12/2026.**
+    Regra escrita **antes** de rodar:
+    - Mesmas 65, prompt V10, sem rascunho. Contam só as 4 rodadas novas, porque as antigas já foram vistas
+    - Cada questão vale quantas vezes o modelo acertou nas 2 rodadas dele (0, 1 ou 2), e a comparação é questão por questão
+      (teste de permutação trocando os sinais das diferenças)
+    - **Treinado na frente com p < 0,05 = o treino ajudou.** Na frente sem isso = bom sinal, sem prova. Empatado ou atrás
+      = o 31 contra 22 foi sorte
+    - Limite: vale para essas 65 questões do ENEM. Para afirmar além disso, só com questões novas
+  - **Resultado da repetição (25/12/2026): bom sinal, sem prova.** Treinado 27 e 31, sem treino 23 e 28: média de 29 contra
+    25,5 (+3,5 questões). Foi melhor em 19 questões e pior em 12 (p = 0,33)
+    - Juntando as 3 rodadas de cada (31, 27, 31 contra 22, 23, 28), dá +5,3 questões e p = 0,029. **Não vale como prova:** a
+      regra dizia para contar só as novas, e foi o 31 contra 22 que motivou a repetição
+    - O que é claro: cerca de 45% menos tempo (15 min contra 28) e menos respostas cortadas (5 contra 15, nas 2 rodadas)
+  - **Leitura:** treinar só com a explicação pronta rende pouco. O que mais pesa é o rascunho: o 2B sem treino vai de 22 a 28
+    direto para 46 pensando antes
+  - [x] **Treinar o 2B com o rascunho do 4B (decidido em 25/12/2026).** As mesmas 269 questões, agora com o rascunho antes da
+    explicação (`montar_treino.py --com-rascunho`, `notebooks/treinar_com_rascunho.ipynb`). Muda também: exporta a época de
+    menor eval_loss, porque nos treinos anteriores o modelo decorava depois da 1ª, e deixa de fora quem não couber na memória
+    - Regra escrita **antes** de treinar: 2B treinado contra 2B original, os dois **com rascunho**, prompt V10, nas 65, uma
+      rodada de cada. O 46/65 da Fase 1 foi com outro prompt, então o original também é medido de novo
+    - **Treinado na frente com p < 0,05 (teste pareado) = o treino ajudou.** Na frente sem isso = bom sinal, sem prova.
+      Empatado ou atrás = o rascunho do 4B também não ensina o 2B a acertar mais
+    - Olhar junto: respostas cortadas e tempo por questão
+    - [x] Treino no Kaggle (25/12/2026): 243 questões (18 passavam de 8.192 tokens), 99 min, pico de 13,4 GB. Loss nas 8
+      separadas: 0,534 antes, 0,444, **0,439** e 0,442. Exportada a 2ª época. No Ollama: `stud-ai-rascunho-2b-q8`
+    - [x] Treinado com rascunho nas 65: **38/65 (58%)**, 13 cortadas, 139 s por questão. O 46/65 do original na Fase 1 foi com
+      outro prompt e serve só de referência (ganhou 2, perdeu 10)
+    - [x] **Original com o mesmo prompt: parou em 35 das 65**, com o desligamento das 8h30. Nessas 35: original **28**, treinado
+      **24** (ganhou 3, perdeu 7, p = 0,34), 3 cortadas cada um, 141 s contra 114 s por questão
+    - **Encerrado sem as 30 que faltam, por decisão do Heitor (25/12/2026).** Elas não mudariam a regra: mesmo se o original
+      errasse todas, o treinado ficaria com 17 a 7 e p = 0,064, acima de 0,05
+    - **Conclusão: o treino com rascunho não mostrou ganho de acerto.** Também não está provado que piorou
+  - ~~Se o treino com rascunho melhorar bem o acerto, trabalhar nas respostas cortadas~~ (não melhorou, então não se aplica).
+    O modelo às vezes entra em loop no rascunho e bate nos 16.384 tokens sem responder. Nesta ordem, sempre
+    com os dois modelos e só depois de fechar a medição atual:
+    1. Refazer só as cortadas (`explicar.py --refazer-cortadas`), como o tutor faria sozinho
+    2. Fechar o rascunho à força depois de uns 8 mil tokens e pedir a resposta
+    3. Treinar de novo só com rascunhos curtos e sem repetição
+  - Depois, em qualquer caso: medir em questões novas (PPL 2022 a 2024)
 
-## Fase 3: Avaliar o modelo treinado ⬜
+## Fase 3: Apresentação ⬜
+
+Decidido pelo Heitor em 25/12/2026: parar de treinar e fechar o projeto. O tutor é o **4B original com rascunho**.
+
+- [x] README com os resultados, o critério e as limitações
+- [ ] Medir o 4B com o prompt V10 e com rascunho nas 65. Os 60/65 são do prompt da Fase 1, e a V10 é o prompt do tutor
+- [ ] Usar o prompt do professor no `quiz.py`, que ainda usa um mais simples e recebe o gabarito
+- [ ] Alguém de Matemática revisar umas 10 explicações
+- [ ] Apresentação para o professor
+
+## O que ficou da avaliação dos treinados
 
 - [ ] Rodar o `avaliar.py` e o `explicar.py` nos modelos treinados
 - [ ] Montar a tabela 2×2 (antes e depois do treino, 2B e 4B), com comparação pareada nas mesmas questões
@@ -165,7 +226,6 @@ continua usando o rascunho.
 - [ ] Trocar o ENEM 2022 e 2023 da validação pela PPL 2022 a 2024 e devolver esses anos ao treino
 - [ ] Questões com imagem (`maritaca-ai/enem`, BLUEX)
 - [ ] `quiz.py` com o modelo treinado, como demonstração
-- [ ] Apresentação para o professor
 
 ## Decisões em aberto
 
